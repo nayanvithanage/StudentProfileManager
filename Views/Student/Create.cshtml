@@ -1,0 +1,126 @@
+@model CreateStudentViewModel
+
+@{
+    ViewData["Title"] = "Add New Student";
+}
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card card-primary">
+            <div class="card-header">
+                <h3 class="card-title">Student Information</h3>
+            </div>
+            <!-- /.card-header -->
+            <!-- form start -->
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                <div class="card-body">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="FirstName" class="required"></label>
+                                <input asp-for="FirstName" class="form-control" placeholder="Enter first name">
+                                <span asp-validation-for="FirstName" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="LastName" class="required"></label>
+                                <input asp-for="LastName" class="form-control" placeholder="Enter last name">
+                                <span asp-validation-for="LastName" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="DateOfBirth" class="required"></label>
+                                <input asp-for="DateOfBirth" class="form-control">
+                                <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="imageFile">Profile Picture</label>
+                                <div class="input-group">
+                                    <div class="custom-file">
+                                        <input type="file" name="imageFile" class="custom-file-input" id="imageFile" accept="image/*">
+                                        <label class="custom-file-label" for="imageFile">Choose file</label>
+                                    </div>
+                                </div>
+                                <small class="form-text text-muted">Max size 5MB. Allowed formats: JPG, PNG, GIF</small>
+                            </div>
+                            <!-- Image Preview -->
+                            <div class="mt-2" id="imagePreviewContainer" style="display:none;">
+                                <img id="imagePreview" src="#" alt="Preview" class="img-thumbnail" style="max-height: 150px;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Address" class="required"></label>
+                        <textarea asp-for="Address" class="form-control" rows="3" placeholder="Enter address"></textarea>
+                        <span asp-validation-for="Address" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="SelectedSubjectIds" class="required"></label>
+                        <select asp-for="SelectedSubjectIds" class="form-control select2" multiple="multiple" data-placeholder="Select subjects" style="width: 100%;">
+                            @if (ViewBag.Subjects != null)
+                            {
+                                foreach (var subject in ViewBag.Subjects)
+                                {
+                                    <option value="@subject.SubjectId">@subject.SubjectName (@subject.SubjectCode)</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="SelectedSubjectIds" class="text-danger"></span>
+                    </div>
+                </div>
+                <!-- /.card-body -->
+
+                <div class="card-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Student
+                    </button>
+                    <a asp-action="Index" class="btn btn-default float-right">Cancel</a>
+                </div>
+            </form>
+        </div>
+        <!-- /.card -->
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(function () {
+            // Initialize Select2
+            $('.select2').select2({
+                theme: 'bootstrap4'
+            });
+
+            // Image Preview
+            $("#imageFile").change(function () {
+                readURL(this);
+                // Update label with filename
+                var fileName = $(this).val().split("\\").pop();
+                $(this).siblings(".custom-file-label").addClass("selected").html(fileName);
+            });
+
+            function readURL(input) {
+                if (input.files && input.files[0]) {
+                    var reader = new FileReader();
+                    
+                    reader.onload = function (e) {
+                        $('#imagePreview').attr('src', e.target.result);
+                        $('#imagePreviewContainer').show();
+                    }
+                    
+                    reader.readAsDataURL(input.files[0]);
+                }
+            }
+        });
+    </script>
+}
